@@ -1,13 +1,13 @@
 import AppKit
 import SwiftUI
 
-/// ステータス項目のボタンには画像しか渡せないため、SwiftUI の View (ドーナツや横棒) を画像にする。
-/// 色付き (輪を警告色で塗る) なのでテンプレート画像にはしない。
-///
-/// メニューバーが明るいか暗いかは、壁紙で決まり、ディスプレイごとに違うことがある。
-/// そのため、黒文字と白文字の画像を両方作り、描画のたびに、描画先の外観を見て選ぶ。
 @MainActor
 enum StatusImageRenderer {
+    /// HiDPIでないモニターに接続するとretinaディスプレイ側のアイコンの解像度が落ちるのでサイズを2倍にしてレンダリングする
+    private static let scale: CGFloat = 2
+
+    /// メニューバーの明暗は壁紙で決まり、ディスプレイごとに違うことがある。
+    /// そのため黒と白の2枚を作っておき、描画のたびに描画先の外観で選ぶ。
     static func render(_ content: (_ ink: Color) -> some View) -> NSImage {
         let light = bitmap(content(.black))
         let dark = bitmap(content(.white))
@@ -22,7 +22,7 @@ enum StatusImageRenderer {
 
     private static func bitmap(_ content: some View) -> NSImage {
         let renderer = ImageRenderer(content: content)
-        renderer.scale = NSScreen.main?.backingScaleFactor ?? 2
+        renderer.scale = Self.scale
         return renderer.nsImage ?? NSImage(size: .zero)
     }
 }
