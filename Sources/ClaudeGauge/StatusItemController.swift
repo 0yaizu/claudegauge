@@ -14,10 +14,6 @@ import SwiftUI
 /// メニューの項目の中では、プルダウン (ポップアップボタン) が開かない。設定は、セグメント型にしてある。
 @MainActor
 final class StatusItemController: NSObject, NSMenuDelegate {
-    /// メニューバーの背景色はシステムの外観 (ライト / ダーク) とは別に、壁紙で決まる。
-    /// 外観から文字色を推測すると外れるため、白に固定する。
-    private static let ink = Color.white
-
     private struct ImageInputs: Equatable {
         let menuBar: MenuBarModel
         let style: MenuBarStyle
@@ -59,10 +55,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         guard inputs != renderedInputs, let button = statusItem.button else { return }
         renderedInputs = inputs
 
-        let gauge = MenuBarGaugeView(
-            model: menuBar, style: settings.style, showsText: settings.showsPercentText, ink: Self.ink
-        )
-        button.image = StatusImageRenderer.render(gauge)
+        button.image = StatusImageRenderer.render { ink in
+            MenuBarGaugeView(model: menuBar, style: settings.style, showsText: settings.showsPercentText, ink: ink)
+        }
         button.setAccessibilityLabel(
             "5-hour usage \(menuBar.fiveHour.text), weekly usage \(menuBar.weekly.text)"
         )
